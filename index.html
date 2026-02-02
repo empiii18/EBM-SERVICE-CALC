@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mechanic Services Calculator | Trivox Studios</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    /* --- RESET & BASIC VARIABLES --- */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    :root {
+      --bg-color: #0b0f19;
+      --card-bg: #151b2b;
+      --card-border: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      padding-bottom: 80px;
+    }
+
+    /* --- LAYOUT --- */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      height: 40px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .brand-tag {
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    /* --- GRAND TOTAL CARD --- */
+    .grand-total-card {
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      position: relative;
+    }
+
+    .total-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .discount-badge {
+      font-size: 0.8rem;
+      color: var(--success);
+      background: rgba(16, 185, 129, 0.15);
+      padding: 2px 8px;
+      border-radius: 4px;
+      display: none; /* Hidden by default */
+    }
+
+    .grand-total-value {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    /* --- TOOLBARS --- */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .toolbar-section {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .toolbar-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      width: 100%;
+      margin-bottom: 4px;
+    }
+
+    /* --- BUTTONS --- */
+    .btn {
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .btn-action {
+      background: var(--card-bg);
+      border-color: var(--card-border);
+      color: var(--text-main);
+    }
+    .btn-action:hover {
+      background: #252f45;
+      border-color: #475569;
+    }
+
+    .btn-copy {
+      background: rgba(59, 130, 246, 0.2);
+      border-color: rgba(59, 130, 246, 0.4);
+      color: #60a5fa;
+    }
+    .btn-copy:hover {
+      background: rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-reset {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: rgba(239, 68, 68, 0.3);
+      color: #f87171;
+    }
+    .btn-reset:hover {
+      background: rgba(239, 68, 68, 0.2);
+    }
+
+    .btn-discount {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+    }
+    .btn-discount:hover {
+      background: rgba(16, 185, 129, 0.2);
+    }
+    
+    /* Active state for discount buttons */
+    .btn-discount.active {
+      background: var(--success);
+      color: #fff;
+      border-color: var(--success);
+    }
+
+    /* --- SECTION CARDS --- */
+    .category-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .category-header {
+      padding: 16px 20px;
+      background: rgba(255,255,255,0.03);
+      border-bottom: 1px solid var(--card-border);
+      font-weight: 600;
+      color: var(--text-main);
+      font-size: 1.1rem;
+    }
+
+    /* --- ITEM ROWS --- */
+    .item-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .item-row {
+      display: grid;
+      grid-template-columns: 2fr 120px 140px 120px; 
+      gap: 16px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--card-border);
+      align-items: center;
+      transition: background 0.2s;
+    }
+
+    .item-row:last-child {
+      border-bottom: none;
+    }
+
+    .item-row:hover {
+      background: rgba(255,255,255,0.02);
+    }
+
+    .service-name {
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .service-price {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      text-align: right;
+    }
+
+    .service-total {
+      font-weight: 600;
+      color: var(--accent);
+      text-align: right;
+    }
+
+    /* --- QUANTITY CONTROLS --- */
+    .qty-control {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.2);
+      border-radius: 8px;
+      height: 36px;
+      width: fit-content;
+    }
+
+    .qty-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      width: 32px;
+      height: 100%;
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s;
+    }
+
+    .qty-btn:hover {
+      color: #fff;
+      background: rgba(255,255,255,0.05);
+    }
+
+    .qty-input {
+      background: transparent;
+      border: none;
+      color: #fff;
+      width: 40px;
+      text-align: center;
+      font-size: 0.95rem;
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    /* --- TOAST NOTIFICATION --- */
+    #toast {
+      visibility: hidden;
+      min-width: 250px;
+      background-color: #333;
+      color: #fff;
+      text-align: center;
+      border-radius: 8px;
+      padding: 12px;
+      position: fixed;
+      z-index: 100;
+      left: 50%;
+      bottom: 30px;
+      transform: translateX(-50%);
+      font-size: 0.9rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      border: 1px solid var(--card-border);
+    }
+    #toast.show {
+      visibility: visible;
+      animation: fadein 0.5s, fadeout 0.5s 2.5s;
+    }
+
+    @keyframes fadein {
+      from {bottom: 0; opacity: 0;}
+      to {bottom: 30px; opacity: 1;}
+    }
+    @keyframes fadeout {
+      from {bottom: 30px; opacity: 1;}
+      to {bottom: 0; opacity: 0;}
+    }
+
+    /* --- MOBILE RESPONSIVENESS --- */
+    @media (max-width: 600px) {
+      .item-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        position: relative;
+      }
+      .service-price, .service-total { text-align: left; }
+      .qty-control {
+        position: absolute;
+        right: 20px;
+        top: 16px;
+      }
+      .item-row { padding-top: 20px; padding-bottom: 20px; }
+      
+      .header-left {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+      .logo { height: 32px; }
+      h1 { font-size: 1.2rem; }
+      
+      .toolbar-section { width: 100%; }
+      .btn { flex: 1; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    
+    <header>
+      <div class="header-left">
+        <img src="https://i.imgur.com/uoX0LiF.png" alt="Logo" class="logo">
+        <h1>Mechanic Services Calculator</h1>
+      </div>
+      <span class="brand-tag">Trivox Studios</span>
+    </header>
+
+    <!-- Summary -->
+    <div class="grand-total-card">
+      <div class="total-header">
+        <span id="totalLabel">Total Estimate</span>
+        <span id="discountBadge" class="discount-badge">Family Discount Applied (-30%)</span>
+      </div>
+      <span class="grand-total-value" id="grandTotal">$0</span>
+    </div>
+
+    <!-- Toolbar: Actions -->
+    <div class="toolbar">
+      <div class="toolbar-section">
+        <div class="toolbar-label">Actions</div>
+        <button class="btn btn-reset" onclick="resetCalculator()">Reset All</button>
+        <button class="btn btn-copy" onclick="copyQuote()">Copy Quote</button>
+      </div>
+      
+      <!-- Toolbar: Discounts -->
+      <div class="toolbar-section">
+        <div class="toolbar-label">Discounts</div>
+        <button class="btn btn-discount" onclick="applyDiscount(0.30, 'Family')">Family (-30%)</button>
+        <button class="btn btn-discount" onclick="applyDiscount(0.20, 'Whitelisted')">Whitelisted (-20%)</button>
+        <button class="btn btn-discount" onclick="applyDiscount(0.10, 'Gang of Month')">Gang Month (-10%)</button>
+        <button class="btn btn-discount" onclick="applyDiscount(0.05, 'Gang of Week')">Gang Week (-5%)</button>
+      </div>
+    </div>
+
+    <!-- MODIFICATIONS -->
+    <div class="category-card">
+      <div class="category-header">Modifications</div>
+      <div class="item-list">
+        <div class="item-row">
+          <div class="service-name">Cosmetics</div>
+          <div class="service-price">$2,000</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="updateQty(this, -1)">-</button>
+            <input type="text" class="qty-input" value="0" readonly>
+            <button class="qty-btn" onclick="updateQty(this, 1)">+</button>
+          </div>
+          <div class="service-total">$0</div>
+        </div>
+        <div class="item-row">
+          <div class="service-name">Extras</div>
+          <div class="service-price">$2,000</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="updateQty(this, -1)">-</button>
+            <input type="text" class="qty-input" value="0" readonly>
+            <button class="qty-btn" onclick="updateQty(this, 1)">+</button>
+          </div>
+          <div class="service-total">$0</div>
+        </div>
+        <div class="item-row">
+          <div class="service-name">Respray</div>
+          <div class="service-price">$2,000</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="updateQty(this, -1)">-</button>
+            <input type="text" class="qty-input" value="0" readonly>
+            <button class="qty-btn" onclick="updateQty(this, 1)">+</button>
+          </div>
+          <div class="service-total">$0</div>
+        </div>
+        <div class="item-row">
+          <div class="service-name">Tire Smoke</div>
+          <div class="service-price">$2,000</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="updateQty(this, -1)">-</button>
+            <input type="text" class="qty-input" value="0" readonly>
+            <button class="qty-btn" onclick="updateQty(this, 1)">+</button>
+          </div>
+          <div class="service-total">$0</div>
+        </div>
+        <div class="item-row">
+          <div class="service-name">Neon Lights</div>
+          <div class="service-price">$2,000</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="updateQty(this, -1)">-</button>
+            <input type="text" class="qty-input" value="0" readonly>
+            <button class="qty-btn" onclick="updateQty(this, 1)">+</button>
+          </div>
+          <div class="service-total">$0</div>
+        </div>
+        <div class="item-row">
+          <div class="service-name">Headlights</div>
+          <div class="service-price">$2,000</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="updateQty(this, -1)">-</button>
+            <input type="text" class="qty-input" value="0" readonly>
+            <button class="qty-btn" onclick="updateQty(this, 1)">+</button>
+          </div>
+          <div class="service-total">$0</div>
+        </div>
+        <div class="item-row">
+          <div class="service-name">Wheels</div>
+          <div class="service-price">$2,000</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="updateQty(this, -1)">-</button>
+            <input type="text" class="qty-input" value="0" readonly>
+            <button class="qty-btn" onclick="updateQty(this, 1)">+</button>
+          </div>
+          <div class="service-total">$0</div>
+        </div>
+        <div class="item-row">
+          <div class="service-name">Stancer</div>
+          <div class="service-price">$2,000</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="updateQty(this, -1)">-</button>
+            <input type="text" class="qty-input" value="0" readonly>
+            <button class="qty-btn" onclick="updateQty(this, 1)">+</button>
+          </div>
+          <div class="service-total">$0</div>
+        </div>
+        <div class="item-row">
+          <div class="service-name">Performance</div>
+          <div class="service-price">$2,000</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="updateQty(this, -1)">-</button>
+            <input type="text" class="qty-input" value="0" readonly>
+            <button class="qty-btn" onclick="updateQty(this, 1)">+</button>
+          </div>
+          <div class="service-total">$0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MECHANICAL REPAIRS -->
+    <div class="category-card">
+      <div class="category-header">Mechanical Repairs</div>
+      <div class="item-list">
+        <div class="item-row">
+          <div class="service-name">Repair</div>
+          <div class="service-price">$20,000</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="updateQty(this, -1)">-</button>
+            <input type="text" class="qty-input" value="0" readonly>
+            <button class="qty-btn" onclick="updateQty(this, 1)">+</button>
+          </div>
+          <div class="service-total">$0</div>
+        </div>
+        <div class="item-row">
+          <div class="service-name">Towing</div>
+          <div class="service-price">$20,000</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="updateQty(this, -1)">-</button>
+            <input type="text" class="qty-input" value="0" readonly>
+            <button class="qty-btn" onclick="updateQty(this, 1)">+</button>
+          </div>
+          <div class="service-total">$0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PERFORMANCE UPGRADES -->
+    <div class="category-card">
+      <div class="category-header">Performance Upgrades</div>
+      <div class="item-list">
+        <div class="item-row">
+          <div class="service-name">Nitrous Installation</div>
+          <div class="service-price">$40,000</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="updateQty(this, -1)">-</button>
+            <input type="text" class="qty-input" value="0" readonly>
+            <button class="qty-btn" onclick="updateQty(this, 1)">+</button>
+          </div>
+          <div class="service-total">$0</div>
+        </div>
+        <div class="item-row">
+          <div class="service-name">Nitro Refill</div>
+          <div class="service-price">$15,000</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="updateQty(this, -1)">-</button>
+            <input type="text" class="qty-input" value="0" readonly>
+            <button class="qty-btn" onclick="updateQty(this, 1)">+</button>
+          </div>
+          <div class="service-total">$0</div>
+        </div>
+        <div class="item-row">
+          <div class="service-name">Engine Replacement</div>
+          <div class="service-price">$400,000</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="updateQty(this, -1)">-</button>
+            <input type="text" class="qty-input" value="0" readonly>
+            <button class="qty-btn" onclick="updateQty(this, 1)">+</button>
+          </div>
+          <div class="service-total">$0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TUNING & PARTS -->
+    <div class="category-card">
+      <div class="category-header">Tuning & Parts</div>
+      <div class="item-list">
+        <div class="item-row">
+          <div class="service-name">AWD</div>
+          <div class="service-price">$50,000</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="updateQty(this, -1)">-</button>
+            <input type="text" class="qty-input" value="0" readonly>
+            <button class="qty-btn" onclick="updateQty(this, 1)">+</button>
+          </div>
+          <div class="service-total">$0</div>
+        </div>
+        <div class="item-row">
+          <div class="service-name">Slick Tires</div>
+          <div class="service-price">$50,000</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="updateQty(this, -1)">-</button>
+            <input type="text" class="qty-input" value="0" readonly>
+            <button class="qty-btn" onclick="updateQty(this, 1)">+</button>
+          </div>
+          <div class="service-total">$0</div>
+        </div>
+        <div class="item-row">
+          <div class="service-name">Ceramic</div>
+          <div class="service-price">$50,000</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="updateQty(this, -1)">-</button>
+            <input type="text" class="qty-input" value="0" readonly>
+            <button class="qty-btn" onclick="updateQty(this, 1)">+</button>
+          </div>
+          <div class="service-total">$0</div>
+        </div>
+        <div class="item-row">
+          <div class="service-name">Drift Tune</div>
+          <div class="service-price">$30,000</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="updateQty(this, -1)">-</button>
+            <input type="text" class="qty-input" value="0" readonly>
+            <button class="qty-btn" onclick="updateQty(this, 1)">+</button>
+          </div>
+          <div class="service-total">$0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PACKAGES -->
+    <div class="category-card">
+      <div class="category-header">Packages</div>
+      <div class="item-list">
+        <div class="item-row">
+          <div class="service-name">PMS PACKAGE</div>
+          <div class="service-price">$30,000</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="updateQty(this, -1)">-</button>
+            <input type="text" class="qty-input" value="0" readonly>
+            <button class="qty-btn" onclick="updateQty(this, 1)">+</button>
+          </div>
+          <div class="service-total">$0</div>
+        </div>
+        <div class="item-row">
+          <div class="service-name">Engine Package + FREE PMS</div>
+          <div class="service-price">$400,000</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="updateQty(this, -1)">-</button>
+            <input type="text" class="qty-input" value="0" readonly>
+            <button class="qty-btn" onclick="updateQty(this, 1)">+</button>
+          </div>
+          <div class="service-total">$0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REMOVALS -->
+    <div class="category-card">
+      <div class="category-header">Removals</div>
+      <div class="item-list">
+        <div class="item-row">
+          <div class="service-name">Removal of AWD</div>
+          <div class="service-price">$10,000</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="updateQty(this, -1)">-</button>
+            <input type="text" class="qty-input" value="0" readonly>
+            <button class="qty-btn" onclick="updateQty(this, 1)">+</button>
+          </div>
+          <div class="service-total">$0</div>
+        </div>
+        <div class="item-row">
+          <div class="service-name">Removal of Slick Tires</div>
+          <div class="service-price">$10,000</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="updateQty(this, -1)">-</button>
+            <input type="text" class="qty-input" value="0" readonly>
+            <button class="qty-btn" onclick="updateQty(this, 1)">+</button>
+          </div>
+          <div class="service-total">$0</div>
+        </div>
+        <div class="item-row">
+          <div class="service-name">Removal of Ceramic</div>
+          <div class="service-price">$10,000</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="updateQty(this, -1)">-</button>
+            <input type="text" class="qty-input" value="0" readonly>
+            <button class="qty-btn" onclick="updateQty(this, 1)">+</button>
+          </div>
+          <div class="service-total">$0</div>
+        </div>
+        <div class="item-row">
+          <div class="service-name">Removal of Engine</div>
+          <div class="service-price">$10,000</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="updateQty(this, -1)">-</button>
+            <input type="text" class="qty-input" value="0" readonly>
+            <button class="qty-btn" onclick="updateQty(this, 1)">+</button>
+          </div>
+          <div class="service-total">$0</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Toast Notification Element -->
+  <div id="toast">Message</div>
+
+  <!-- CALCULATOR LOGIC -->
+  <script>
+    // State
+    let currentDiscount = 0; // 0 to 1 (e.g., 0.30 for 30%)
+
+    function updateQty(btn, change) {
+      const row = btn.closest('.item-row');
+      const input = row.querySelector('.qty-input');
+      let currentQty = parseInt(input.value);
+      
+      currentQty += change;
+      if (currentQty < 0) currentQty = 0;
+      
+      input.value = currentQty;
+      calculateRow(row);
+      calculateGrandTotal();
+    }
+
+    function calculateRow(row) {
+      const priceText = row.querySelector('.service-price').innerText;
+      const price = parseCurrency(priceText);
+      const qty = parseInt(row.querySelector('.qty-input').value);
+      const total = price * qty;
+      
+      row.querySelector('.service-total').innerText = formatCurrency(total);
+    }
+
+    function calculateGrandTotal() {
+      let subtotal = 0;
+      const totals = document.querySelectorAll('.service-total');
+      
+      totals.forEach(el => {
+        subtotal += parseCurrency(el.innerText);
+      });
+
+      // Apply Discount
+      const discountAmount = subtotal * currentDiscount;
+      const finalTotal = subtotal - discountAmount;
+
+      // Update Display
+      document.getElementById('grandTotal').innerText = formatCurrency(finalTotal);
+    }
+
+    function applyDiscount(percent, name) {
+      currentDiscount = percent;
+      
+      // Visual feedback for active button
+      document.querySelectorAll('.btn-discount').forEach(btn => {
+        btn.classList.remove('active');
+        if(btn.innerText.includes(name)) {
+            btn.classList.add('active');
+        }
+      });
+
+      // Update Badge text
+      const badge = document.getElementById('discountBadge');
+      if (percent > 0) {
+        badge.style.display = 'inline';
+        badge.innerText = name + " Applied (-" + (percent*100) + "%)";
+        showToast(name + " Discount Applied");
+      } else {
+        badge.style.display = 'none';
+      }
+
+      calculateGrandTotal();
+    }
+
+    function resetCalculator() {
+      // Reset quantities to 0
+      document.querySelectorAll('.qty-input').forEach(input => {
+        input.value = 0;
+      });
+
+      // Reset Row Totals
+      document.querySelectorAll('.service-total').forEach(total => {
+        total.innerText = "$0";
+      });
+
+      // Reset Discount
+      currentDiscount = 0;
+      document.querySelectorAll('.btn-discount').forEach(btn => btn.classList.remove('active'));
+      document.getElementById('discountBadge').style.display = 'none';
+
+      // Recalculate Grand Total
+      calculateGrandTotal();
+      showToast("Calculator Reset");
+    }
+
+    function copyQuote() {
+      const totalText = document.getElementById('grandTotal').innerText;
+      const badgeText = document.getElementById('discountBadge').innerText;
+      
+      let message = "Total Estimate: " + totalText;
+      if(currentDiscount > 0) {
+          message += " (" + badgeText + ")";
+      }
+
+      navigator.clipboard.writeText(message).then(() => {
+        showToast("Quote Copied: " + totalText);
+      }).catch(err => {
+        showToast("Failed to copy");
+      });
+    }
+
+    // Helper: Turn "$20,000" into 20000 (number)
+    function parseCurrency(str) {
+      return parseInt(str.replace(/[^0-9]/g, '')) || 0;
+    }
+
+    // Helper: Turn 20000 into "$20,000"
+    function formatCurrency(num) {
+      return '$' + num.toLocaleString('en-US');
+    }
+
+    // Helper: Show Toast
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.innerText = message;
+      toast.className = "show";
+      setTimeout(function(){ toast.className = toast.className.replace("show", ""); }, 3000);
+    }
+  </script>
+
+</body>
+</html>
